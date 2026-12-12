@@ -15,6 +15,8 @@ html, body {
     display: flex;
     align-items: center;
     justify-content: center;
+    font-family: Arial, sans-serif;
+    color: white;
 }
 
 .container {
@@ -22,44 +24,234 @@ html, body {
     width: 100%;
 }
 
-img {
+.container img {
     max-width: 90%;
     max-height: 75vh;
     object-fit: contain;
 }
 
-.email {
-    display: inline-block;
-    margin-top: 30px;
-    padding: 14px 32px;
-    border: 1px solid white;
-    color: white;
-    text-decoration: none;
-    font-family: Arial, sans-serif;
-    font-size: 16px;
-    letter-spacing: 2px;
+/* Three-line menu icon, top left */
+#menuBtn {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    width: 34px;
+    height: 26px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    z-index: 30;
 }
 
-.email:hover {
+#menuBtn span {
+    display: block;
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: white;
+    transition: transform 0.3s, opacity 0.3s, top 0.3s;
+}
+
+#menuBtn span:nth-child(1) { top: 0; }
+#menuBtn span:nth-child(2) { top: 12px; }
+#menuBtn span:nth-child(3) { top: 24px; }
+
+#menuBtn.open span:nth-child(1) { top: 12px; transform: rotate(45deg); }
+#menuBtn.open span:nth-child(2) { opacity: 0; }
+#menuBtn.open span:nth-child(3) { top: 12px; transform: rotate(-45deg); }
+
+/* Side menu */
+#menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 280px;
+    background: #000;
+    border-right: 1px solid #333;
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: 20;
+    padding-top: 100px;
+    box-sizing: border-box;
+}
+
+#menu.open {
+    transform: translateX(0);
+}
+
+#menu a {
+    display: block;
+    padding: 18px 32px;
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    letter-spacing: 3px;
+}
+
+#menu a:hover {
     background: white;
     color: black;
+}
+
+/* Catalogue code window */
+#catOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 40;
+    align-items: center;
+    justify-content: center;
+}
+
+#catOverlay.show {
+    display: flex;
+}
+
+#catPanel {
+    position: relative;
+    border: 1px solid white;
+    background: #000;
+    padding: 40px 32px 28px;
+    text-align: center;
+    width: 90%;
+    max-width: 380px;
+    box-sizing: border-box;
+}
+
+#catPanel h2 {
+    margin: 0 0 24px;
+    font-size: 16px;
+    font-weight: normal;
+    letter-spacing: 3px;
+}
+
+#catClose {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+#catCode {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    background: #000;
+    border: 1px solid white;
+    color: white;
+    font-size: 16px;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+#catGo {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px;
+    background: #000;
+    border: 1px solid white;
+    color: white;
+    font-size: 16px;
+    letter-spacing: 2px;
+    cursor: pointer;
+}
+
+#catGo:hover {
+    background: white;
+    color: black;
+}
+
+#catMsg {
+    margin: 14px 0 0;
+    font-size: 14px;
+    letter-spacing: 1px;
+    min-height: 18px;
 }
 </style>
 </head>
 
 <body>
 
+<button id="menuBtn" aria-label="Menu" onclick="toggleMenu()">
+<span></span><span></span><span></span>
+</button>
+
+<nav id="menu">
+<a href="mailto:info@vrilliantpictures.com">CONTACT</a>
+<a href="#" onclick="openCatalogue(); return false;">CATALOGUE</a>
+</nav>
+
 <div class="container">
-
 <img src="Screenshot_20261004-234148~2.jpg" alt="VRILLIANT PICTURES">
-
-<br>
-
-<a class="email" href="mailto:contact@vrilliantpictures.com">
-EMAIL
-</a>
-
 </div>
+
+<div id="catOverlay" onclick="if (event.target === this) closeCatalogue();">
+<div id="catPanel">
+<button id="catClose" aria-label="Close" onclick="closeCatalogue()">&times;</button>
+<h2>CATALOGUE</h2>
+<input id="catCode" type="password" placeholder="ACCESS CODE">
+<button id="catGo" onclick="getCatalogue()">DOWNLOAD</button>
+<p id="catMsg"></p>
+</div>
+</div>
+
+<script>
+function toggleMenu() {
+    document.getElementById('menuBtn').classList.toggle('open');
+    document.getElementById('menu').classList.toggle('open');
+}
+
+function openCatalogue() {
+    toggleMenu();
+    document.getElementById('catMsg').textContent = '';
+    document.getElementById('catCode').value = '';
+    document.getElementById('catOverlay').classList.add('show');
+    document.getElementById('catCode').focus();
+}
+
+function closeCatalogue() {
+    document.getElementById('catOverlay').classList.remove('show');
+}
+
+async function getCatalogue() {
+    var code = document.getElementById('catCode').value.trim();
+    var msg = document.getElementById('catMsg');
+    if (!code) { msg.textContent = 'Please enter your access code.'; return; }
+    var url = 'catalogue/' + encodeURIComponent(code) + '.pdf';
+    try {
+        var r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        if (r.ok) {
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'VRILLIANT-PICTURES-Catalogue.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            msg.textContent = 'Downloading...';
+        } else {
+            msg.textContent = 'Invalid code.';
+        }
+    } catch (e) {
+        msg.textContent = 'Invalid code.';
+    }
+}
+
+document.getElementById('catCode').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') getCatalogue();
+});
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeCatalogue();
+});
+</script>
 
 </body>
 </html>
